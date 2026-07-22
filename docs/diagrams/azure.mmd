@@ -1,0 +1,20 @@
+%% Golden Hour Photo AI - Mapeamento em Azure
+flowchart LR
+    subgraph AZ["Microsoft Azure"]
+        EH["Event Hubs<br/>(Kafka API)"]
+        DBX["Azure Databricks<br/>(Speed + Batch)"]
+        ADLS["ADLS Gen2<br/>(Bronze/Silver/Gold Delta)"]
+        COS["Cosmos DB<br/>(Cassandra API)"]
+        SYN["Synapse Serverless<br/>(Data Warehouse)"]
+        ADF["Data Factory<br/>(orquestração)"]
+        KV["Key Vault"]
+        MON["Azure Monitor<br/>+ Log Analytics"]
+        PBI["Power BI Service"]
+    end
+    ACA["Container Apps Jobs<br/>(coletores)"] --> EH
+    ACA --> ADLS
+    EH --> DBX --> COS
+    DBX --> ADLS --> SYN --> PBI
+    ADF -.orquestra.- DBX
+    KV -.segredos.- ACA & DBX
+    MON -.observa.- DBX & ACA & SYN

@@ -1,0 +1,11 @@
+%% Golden Hour Photo AI - Orquestração batch (DAG Airflow)
+flowchart LR
+    START(("início<br/>diário")) --> ING["ingest_daily<br/>APIs → Bronze"]
+    ING --> S1["promote_bronze_to_silver<br/>+ DQ Gate #1"]
+    S1 --> S2["promote_silver_to_gold<br/>+ DQ Gate #2 + score batch"]
+    S2 --> LW["load_warehouse<br/>Gold → DW"]
+    S2 --> OPT["optimize_lake<br/>OPTIMIZE/VACUUM (small files)"]
+    LW --> DQ["dq_report<br/>consolida métricas"]
+    OPT --> DQ
+    DQ --> PBI["refresh Power BI"]
+    PBI --> END(("fim"))

@@ -1,0 +1,50 @@
+%% Golden Hour Photo AI - Arquitetura completa (Lambda)
+flowchart LR
+    subgraph SRC["Fontes de dados (APIs)"]
+        A1["OpenWeather / Open-Meteo<br/>Windy / IPMA"]
+        A2["Sunrise-Sunset · Tides/IH<br/>Air Quality · NASA · OSM"]
+    end
+
+    subgraph ING["Ingestão"]
+        C1["Coletores Batch<br/>(diário)"]
+        C2["Produtores Streaming<br/>(5 em 5 min)"]
+    end
+
+    K["Apache Kafka<br/>(Event Hubs)"]
+
+    subgraph PROC["Processamento — Lambda"]
+        SP["Speed Layer<br/>Spark Structured Streaming"]
+        BA["Batch Layer<br/>Spark (RDD/DF/SQL)"]
+    end
+
+    subgraph LAKE["Data Lake (Medallion)"]
+        BZ["Bronze (raw)"]
+        SV["Silver (conformado)"]
+        GD["Gold (curado + features)"]
+    end
+
+    CAS["Cassandra<br/>(vistas tempo-real)"]
+    DW["Data Warehouse<br/>(star schema)"]
+
+    subgraph SERVE["Serving & Visualização"]
+        DASH["Dashboard<br/>(tempo-real)"]
+        PBI["Power BI<br/>(batch/histórico)"]
+    end
+
+    DQ["Data Quality<br/>(Deequ · GE · gates)"]
+    OBS["Observabilidade<br/>(Prometheus·Grafana·Loki)"]
+
+    A1 --> C1 & C2
+    A2 --> C1 & C2
+    C2 --> K --> SP
+    C1 --> BZ
+    SP --> CAS
+    SP --> BZ
+    BZ --> BA --> SV --> GD
+    GD --> DW
+    CAS --> DASH
+    DW --> PBI
+    DQ -.gates.- SV
+    DQ -.gates.- GD
+    OBS -.observa.- PROC
+    OBS -.observa.- ING

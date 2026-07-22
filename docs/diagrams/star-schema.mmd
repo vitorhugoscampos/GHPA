@@ -1,0 +1,84 @@
+%% Golden Hour Photo AI - Modelo dimensional (star schema) do Data Warehouse
+erDiagram
+    DIM_LOCATION ||--o{ FACT_SUNSET_SCORE : "local"
+    DIM_DATE ||--o{ FACT_SUNSET_SCORE : "dia"
+    DIM_SOURCE ||--o{ FACT_SUNSET_SCORE : "proveniência"
+    DIM_LOCATION ||--o{ FACT_WEATHER_OBS : "local"
+    DIM_DATE ||--o{ FACT_WEATHER_OBS : "dia"
+    DIM_TIME ||--o{ FACT_WEATHER_OBS : "hora"
+    DIM_WEATHER_CONDITION ||--o{ FACT_WEATHER_OBS : "condição"
+    DIM_LOCATION ||--o{ FACT_ASTRONOMY_DAILY : "local"
+    DIM_DATE ||--o{ FACT_ASTRONOMY_DAILY : "dia"
+    DIM_LOCATION ||--o{ FACT_TIDE_EVENT : "local"
+    DIM_DATE ||--o{ FACT_TIDE_EVENT : "dia"
+
+    DIM_LOCATION {
+        int location_key PK
+        string name
+        string type "praia|montanha"
+        float lat
+        float long
+        float elevation_m
+        float horizon_azimuth
+        string timezone
+    }
+    DIM_DATE {
+        int date_key PK
+        date full_date
+        int year
+        int month
+        int day
+        int season
+    }
+    DIM_TIME {
+        int time_key PK
+        int hour
+        int minute
+    }
+    DIM_SOURCE {
+        int source_key PK
+        string api_name
+        string endpoint
+    }
+    DIM_WEATHER_CONDITION {
+        int condition_key PK
+        string label "limpo|nublado|neblina|chuva"
+    }
+    FACT_SUNSET_SCORE {
+        int location_key FK
+        int date_key FK
+        int source_key FK
+        int score "0-100"
+        float sub_clouds
+        float sub_aerosol
+        float sub_visibility
+        float confidence
+    }
+    FACT_WEATHER_OBS {
+        int location_key FK
+        int date_key FK
+        int time_key FK
+        int condition_key FK
+        float temp_c
+        float wind_ms
+        float clouds_low
+        float clouds_mid
+        float clouds_high
+        float rain_prob
+    }
+    FACT_ASTRONOMY_DAILY {
+        int location_key FK
+        int date_key FK
+        time sunset
+        time golden_hour_start
+        time blue_hour_end
+        float sun_azimuth
+        float moon_phase
+    }
+    FACT_TIDE_EVENT {
+        int location_key FK
+        int date_key FK
+        time event_time
+        string kind "preia|baixa"
+        float height_m
+    }

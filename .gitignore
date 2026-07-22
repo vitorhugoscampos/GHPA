@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Segredos / ambiente
+.env
+
+# Dados locais (não versionar dados brutos)
+data/
+*.parquet
+
+# Editores
+.idea/
+.vscode/
+
+# Logs
+*.log

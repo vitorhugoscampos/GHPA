@@ -1,0 +1,28 @@
+%% Golden Hour Photo AI - Arquitetura Lambda (triádica)
+flowchart TB
+    SRC["Fontes / APIs"]
+
+    subgraph SPEED["Speed Layer (quase-tempo-real)"]
+        direction LR
+        K["Kafka"] --> SS["Spark Structured Streaming"] --> CAS["Cassandra"]
+    end
+
+    subgraph BATCH["Batch Layer (verdade histórica)"]
+        direction LR
+        BZ["Bronze"] --> SVJ["Spark batch"] --> SV["Silver"] --> GD["Gold"] --> DW["Data Warehouse"]
+    end
+
+    subgraph SERVING["Serving Layer"]
+        direction LR
+        DASH["Dashboard tempo-real"]
+        PBI["Power BI"]
+        MERGE["Score final =<br/>previsão batch + ajuste tempo-real"]
+    end
+
+    SRC -->|5 em 5 min| K
+    SRC -->|diário| BZ
+    CAS --> DASH
+    DW --> PBI
+    CAS --> MERGE
+    GD --> MERGE
+    MERGE --> DASH

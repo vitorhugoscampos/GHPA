@@ -1,0 +1,21 @@
+%% Golden Hour Photo AI - Fluxo de dados (fonte -> ecrã, com portões DQ)
+flowchart TD
+    API["API meteorológica<br/>(JSON)"] --> DEC{"Modo?"}
+    DEC -->|Streaming 5min| PROD["Produtor Kafka<br/>chave = location_id"]
+    DEC -->|Batch diário| COL["Coletor batch"]
+    PROD --> TOP["Tópico Kafka<br/>weather.raw"]
+    TOP --> SS["Spark Structured Streaming<br/>watermark + checkpoint"]
+    SS --> CAS["Cassandra<br/>(tempo-real)"]
+    SS --> BZ
+    COL --> BZ["Bronze (raw, imutável)"]
+    BZ --> G1{"DQ Gate #1<br/>validade/estrutura"}
+    G1 -->|falha| Q["Quarentena"]
+    G1 -->|ok| SV["Silver<br/>limpo·tipado·UTC·dedup"]
+    SV --> G2{"DQ Gate #2<br/>accuracy·consistency·unique"}
+    G2 -->|falha| Q
+    G2 -->|ok| GD["Gold<br/>dimensional + feature table"]
+    GD --> SCORE["Cálculo Sunset Score<br/>(lib partilhada)"]
+    SCORE --> DW["Data Warehouse"]
+    DW --> PBI["Power BI"]
+    CAS --> DASH["Dashboard tempo-real"]
+    SCORE -.ajuste tempo-real.-> DASH

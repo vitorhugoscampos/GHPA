@@ -1,0 +1,15 @@
+%% Golden Hour Photo AI - Data Lake Medallion
+flowchart LR
+    subgraph BRONZE["🥉 Bronze — Raw"]
+        B1["JSON/CSV tal como recebido<br/>imutável · append-only<br/>partição: source/ingest_date"]
+    end
+    subgraph SILVER["🥈 Silver — Conformado"]
+        S1["limpo · tipado · UTC<br/>deduplicado · unidades SI<br/>Delta · esquema por entidade"]
+    end
+    subgraph GOLD["🥇 Gold — Curado"]
+        G1["star schema + feature table<br/>Sunset Score<br/>Delta otimizado (Z-order)"]
+    end
+    BRONZE -->|"DQ Gate #1<br/>validade"| SILVER
+    SILVER -->|"DQ Gate #2<br/>accuracy·consistency·unique"| GOLD
+    GOLD --> DW["Data Warehouse / Power BI"]
+    GOLD --> ML["Feature store (ML futuro)"]
